@@ -11,7 +11,7 @@ int main(int argc,char** argv) {
 #endif
     Engine e;
     e.prepare(48000);
-    for(int j=1;j<argc && j<=5;j++)
+    for(int j=1;j<argc && j<=Scene::count;j++)
         e.p[j-1]=e.target[j-1]=std::clamp(std::atof(argv[j]),0.,1.);
     for(int i=0;i<48000*45;i++) {
         if(i==0) for(int key:{38,57,64,65}) e.on(key,.76);

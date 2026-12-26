@@ -3,10 +3,10 @@
 
 class Instrument final : public juce::AudioProcessor {
     Engine engine;
-    std::array<juce::AudioParameterFloat*,5> controls{};
+    std::array<juce::AudioParameterFloat*,Scene::count> controls{};
 public:
     Instrument():AudioProcessor(BusesProperties().withOutput("Out",juce::AudioChannelSet::stereo(),true)) {
-        for(int i=0;i<5;i++) {
+        for(int i=0;i<Scene::count;i++) {
             controls[i]=new juce::AudioParameterFloat(juce::ParameterID{Scene::names[i],1},
                 Scene::names[i],0.f,1.f,float(Scene::defaults[i]));
             addParameter(controls[i]);
@@ -20,7 +20,7 @@ public:
     }
     void processBlock(juce::AudioBuffer<float>& out,juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals guard;
-        for(int i=0;i<5;i++) engine.target[i]=controls[i]->get();
+        for(int i=0;i<Scene::count;i++) engine.target[i]=controls[i]->get();
         int pos=0;
         auto fill=[&](int end) {
             for(;pos<end;pos++) {
@@ -55,9 +55,10 @@ public:
         for(auto* c:controls) stream.writeFloat(c->get());
     }
     void setStateInformation(const void* data,int bytes) override {
-        if(bytes!=20) return;
+        if(bytes!=20 && bytes!=4*Scene::count) return;
         juce::MemoryInputStream stream(data,size_t(bytes),false);
-        for(auto* c:controls) c->setValueNotifyingHost(stream.readFloat());
+        for(int i=0;i<Scene::count;i++)
+            controls[i]->setValueNotifyingHost(i<bytes/4 ? stream.readFloat() : float(Scene::defaults[i]));
     }
 };
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter(){return new Instrument;}

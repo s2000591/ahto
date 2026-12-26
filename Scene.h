@@ -1,8 +1,9 @@
 #pragma once
 constexpr double tau=6.283185307179586;
 struct Scene {
-    inline static constexpr const char* names[]={"Ice","Pressure","Ship","Submarine","Bloom"};
-    inline static constexpr std::array<double,5> defaults={.73,.54,.56,.52,.65};
+    static constexpr int count=6;
+    inline static constexpr const char* names[]={"Ice","Pressure","Ship","Submarine","Bloom","Fractures"};
+    inline static constexpr std::array<double,count> defaults={.73,.54,.56,.52,.65,.44};
     struct Passage {
         double start, duration, direction;
         double run(double t,double random,double gap) {
@@ -16,25 +17,31 @@ struct Scene {
     };
     Passage ship{2,30,1},sub{14,23,-1};
     double stress=0,crack=0,glide=0,side=0,wind=0,water=0,groan=0;
+    double strain=0,panTarget=0,depth=0,fracture=0;
     double prop=0,diesel=0,shaft=0,hull=0,wake=0;
     void step(double t,double fs,const auto& p,double n) {
         stress+=(.18+.63*p[1])*(1+.7*std::sin(t*1.13))/fs;
         if(stress>1) {
             stress=.32*n;
-            crack=1;
-            side=n;
+            strain=1;
+            panTarget=n;
         }
-        crack-=crack*(2.5+2*std::abs(side))/fs;
-        glide=std::fmod(glide+tau*(185+1350*crack*crack+75*side)/fs,tau);
+        // Smooth both the energy and direction of a release. No noise impulse.
+        side+=(panTarget-side)*9/fs;
+        strain-=strain*(2.5+2*std::abs(side))/fs;
+        crack+=(strain-crack)*28/fs;
+        depth+=(crack-depth)*8/fs;
+        fracture=p[1]*p[5]*crack;
+        glide=std::fmod(glide+tau*(185+760*crack*crack+75*side)/fs,tau);
         groan=std::fmod(groan+tau*(44+12*std::sin(.56*t)+18*crack)/fs,tau);
     }
-    void voice(const auto& v,const auto& p,double t,double n,double& l,double& r) {
+    void voice(const auto& v,const auto& p,double t,double,double& l,double& r) {
         double a=v.phase,b=v.companion;
         double swell=.5+.5*std::sin(.44*t+v.drift*5);
         double bow=.46*std::sin(a+.23*std::sin(b*2))+.32*std::sin(b);
         double glass=.34*std::sin(a*2)+.18*std::sin(3*b+.1)+.09*std::sin(a*5);
         double x=p[0]*v.amp*((.5+.45*swell)*bow+
-            (.24+.5*swell+p[1]*crack)*glass+.032*n*crack*p[1]);
+            (.24+.5*swell+.72*fracture)*glass);
         l+=x*(1-v.pan); r+=x*(1+v.pan);
     }
     void environment(const auto& p,double fs,double t,double bass,double n,double m,
@@ -42,8 +49,10 @@ struct Scene {
         auto put=[&](double x,double pan){l+=env*x*(1-pan); r+=env*x*(1+pan);};
         wind+=(n-wind)*1500/fs;
         water+=(m-water)*320/fs;
-        double splinter=crack*(.17*std::sin(glide)+.68*n*std::pow(crack,12));
-        put(p[1]*(splinter+.32*water+.12*std::sin(groan)*crack),side*(.4+.55*crack));
+        double ripple=.11*fracture*std::sin(glide);
+        double flex=.083*p[1]*p[5]*depth*std::sin(groan);
+        put(ripple+flex,side*(.4+.55*crack));
+        put(.32*p[1]*water,.4*side);
         put(p[1]*wind*(.36+.2*std::sin(.71*t)),.54*std::sin(.28*t));
         // A slow diesel fires through the hull. The propeller modulates its wake.
         double u=ship.run(t,n,38), distance=std::sin(tau*.5*u);

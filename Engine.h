@@ -12,7 +12,7 @@ struct Engine {
     };
     Scene scene;
     std::array<Voice,16> voices{};
-    std::array<double,5> target=Scene::defaults, p=target;
+    std::array<double,Scene::count> target=Scene::defaults, p=target;
     double fs=48000, time=0, bend=0, presence=0, bass=55, smooth=0;
     uint32_t seed=817;
     double noise() {
@@ -41,7 +41,7 @@ struct Engine {
     }
     std::array<float,2> tick() {
         time+=1/fs;
-        for(int i=0;i<5;i++) p[i]+=smooth*(target[i]-p[i]);
+        for(int i=0;i<Scene::count;i++) p[i]+=smooth*(target[i]-p[i]);
         double l=0,r=0,energy=0,root=1e6;
         double rate=tau*std::exp2(bend/12)/fs;
         scene.step(time,fs,p,noise());
