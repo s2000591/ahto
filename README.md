@@ -1,5 +1,7 @@
 # Ahto 0.2.0 – ahtojää
 
+DAW:n valmistajaluettelossa plugin löytyy nimellä **Attic Workshop**. Aiempi asetustunnus säilyy.
+
 16-ääninen stereoambientsoitin. Kosketin virittää kaksi hitaasti erkanevaa värähtelyä.
 Jääkentän paine purkautuu pehmeänä laskevana liukuna, joka kirkastaa samalla
 kaikkia soivia säveliä. Laiva jyskyttää omaa tahtiaan. Vedenalainen runkoääni hakeutuu

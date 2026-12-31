@@ -11,7 +11,7 @@ if(BUILD_PLUGIN)
       GIT_TAG ca8ef2dd1d0ed826f2de30779e6831c57a9498bb
       GIT_SUBMODULES "" SOURCE_SUBDIR include/ui)
   FetchContent_MakeAvailable(JUCE kirjasto)
-  juce_add_plugin(Ahto COMPANY_NAME Vuohi PLUGIN_MANUFACTURER_CODE Vuoh PLUGIN_CODE Ahto
+  juce_add_plugin(Ahto COMPANY_NAME "Attic Workshop" PLUGIN_MANUFACTURER_CODE Vuoh PLUGIN_CODE Ahto
       IS_SYNTH TRUE NEEDS_MIDI_INPUT TRUE FORMATS VST3 Standalone PRODUCT_NAME Ahto)
   juce_generate_juce_header(Ahto)
   target_include_directories(Ahto PRIVATE "${kirjasto_SOURCE_DIR}/include")
