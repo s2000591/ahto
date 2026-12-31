@@ -1,4 +1,4 @@
-# Ahto 0.1.1 – ahtojää
+# Ahto 0.2.0 – ahtojää
 
 16-ääninen stereoambientsoitin. Kosketin virittää kaksi hitaasti erkanevaa värähtelyä.
 Jääkentän paine purkautuu pehmeänä laskevana liukuna, joka kirkastaa samalla
@@ -23,7 +23,7 @@ Windowsissa Visual Studio 2022 ja Desktop development with C++.
     cmake --build build --config Release
 
 VST3 ja Standalone löytyvät build/Ahto_artefacts/Release-kansiosta.
-Ensiversiossa on JUCE-vakioeditori. Standalone tarvitsee MIDI-syötteen.
+Standalone tarvitsee MIDI-syötteen.
 
 ## Kuuntelutesti
 
@@ -33,3 +33,11 @@ Esimerkki Bashissa tai Windowsin cmd:ssä valmiilla render-ohjelmalla.
 
     g++ -O3 -std=c++20 render.cpp -o render
     ./render | ffmpeg -f f32le -ar 48000 -ac 2 -i - -b:a 320k demo.mp3
+
+## Käyttöliittymä 0.2.0
+
+Ensimmäisellä avauksella käytetään yhteistä oletusta tai Studio Dark -teemaa.
+
+Yläpalkissa on kuusi standarditeemaa ja 75–200 % zoomaus. Set default tallentaa yhteisen teeman ja koon. Default seuraa yhteistä valintaa seuraavalla avauskerralla. Ulkoasu on käyttäjäkohtainen. Äänipresetit ja automaatiot eivät sisällä teemaa.
+
+CMake hakee myös [UI-kirjaston](https://github.com/s2000591/kirjasto/blob/main/docs/PluginUI.md) lukitun version. Paikallinen kokeilu onnistuu lisäämällä konfigurointiin `-DFETCHCONTENT_SOURCE_DIR_KIRJASTO=C:/dev/kirjasto`. Pelkkä renderöijä toimii edelleen ilman JUCEa ja käyttöliittymää (`-DBUILD_PLUGIN=OFF`).
